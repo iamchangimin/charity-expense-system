@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>疾風知勁草-慈善基金經費管理系統</title>
+    <style>
+        body { font-family: "Microsoft JhengHei"; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 6px; text-align: center; }
+        th { background: #f0f0f0; }
+    </style>
+</head>
+<body>
+<div style="text-align:right; margin-bottom:10px;">
+    {% if can_edit %}
+        👤 {{ session['username'] }}　
+        <a href="/logout">登出</a>
+    {% else %}
+        <a href="/login">登入</a>
+    {% endif %}
+</div>
+
+
+<h2>慈善基金經費紀錄</h2>
+
+{% if can_edit %}
+<h3>新增經費</h3>
+<form action="/add" method="post">
+    日期 <input type="date" name="date" required>
+    收支
+    <select name="type">
+        <option>收入</option>
+        <option>支出</option>
+    </select>
+    金額 <input type="number" name="amount" step="0.01" required>
+    事由 <input type="text" name="reason" required>
+    備註 <input type="text" name="note">
+    <button type="submit">新增</button>
+</form>
+
+<h3>Excel 匯入</h3>
+<form action="/import" method="post" enctype="multipart/form-data">
+    <input type="file" name="excel" accept=".xlsx" required>
+    <button type="submit">匯入 Excel</button>
+</form>
+{% endif %}
+
+<h3>統計</h3>
+<p>
+    收入：{{ income }}　
+    支出：{{ expense }}　
+    <strong>結餘：{{ balance }}</strong>
+</p>
+
+<h3>明細</h3>
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>編號</th>
+        <th>日期</th>
+        <th>收支</th>
+        <th>金額</th>
+        <th>事由</th>
+        <th>備註</th>
+        {% if can_edit %}
+        <th>操作</th>
+        {% endif %}
+    </tr>
+    {% for r in data %}
+    <tr>
+        <td>{{ r["編號"] }}</td>
+        <td>{{ r["項目日期"] }}</td>
+        <td>{{ r["收支"] }}</td>
+        <td>{{ r["金額"] }}</td>
+        <td>{{ r["項目事由"] }}</td>
+        <td>{{ r["備註"] }}</td>
+        
+        {% if can_edit %}
+        <td>
+             <form action="/edit/{{ r['編號'] }}" method="post" style="display:inline">
+                 日期 <input type="date" name="date" value="{{ r['項目日期'] }}">
+                 收支 <select name="type">
+                     <option {% if r['收支']=='收入' %}selected{% endif %}>收入</option>
+                     <option {% if r['收支']=='支出' %}selected{% endif %}>支出</option>
+                 </select>
+                 金額 <input type="number" step="0.01" name="amount" value="{{ r['金額'] }}">
+                 事由 <input type="text" name="reason" value="{{ r['項目事由'] }}">
+                 備註 <input type="text" name="note" value="{{ r['備註'] }}">
+                 <button type="submit">儲存</button>
+            </form>
+            <a href="/delete/{{ r['編號'] }}" onclick="return confirm('確定刪除嗎？')">刪除</a>
+        </td>
+        {% endif %}
+    </tr>
+    {% endfor %}
+</table>
+<p><a href="/export">下載 Excel</a></p>
+</body>
+</html>

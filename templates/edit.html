@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>編輯經費資料</title>
+</head>
+<body>
+<h2>編輯資料</h2>
+<form action="" method="post">
+    日期 <input type="date" name="date" value="{{ record['項目日期'] }}" required><br><br>
+    收支
+    <select name="type">
+        <option {% if record['收支']=='收入' %}selected{% endif %}>收入</option>
+        <option {% if record['收支']=='支出' %}selected{% endif %}>支出</option>
+    </select><br><br>
+    金額 <input type="number" step="0.01" name="amount" value="{{ record['金額'] }}" required><br><br>
+    事由 <input type="text" name="reason" value="{{ record['項目事由'] }}" required><br><br>
+    備註 <input type="text" name="note" value="{{ record['備註'] }}"><br><br>
+    <button type="submit">更新</button>
+    <a href="/">取消</a>
+</form>
+</body>
+</html>

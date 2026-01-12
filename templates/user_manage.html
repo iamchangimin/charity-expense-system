@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>使用者管理</title>
+</head>
+<body>
+<h2>使用者管理</h2>
+<p><a href="/">回首頁</a></p>
+
+<h3>新增使用者</h3>
+<form action="/users/add" method="post">
+    帳號：<input type="text" name="username" required>
+    密碼：<input type="password" name="password" required>
+    管理員：<input type="checkbox" name="is_admin">
+    <button type="submit">新增</button>
+</form>
+
+<h3>現有使用者</h3>
+<table border="1" cellpadding="5">
+<tr><th>帳號</th><th>管理員</th><th>操作</th></tr>
+{% for u,v in users.items() %}
+<tr>
+    <td>{{ u }}</td>
+    <td>{{ "是" if v["is_admin"] else "否" }}</td>
+    <td>
+        <a href="/users/delete/{{ u }}" onclick="return confirm('確定刪除?')">刪除</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
+</body>
+</html>
